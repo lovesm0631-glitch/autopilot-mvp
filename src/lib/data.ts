@@ -1,4 +1,9 @@
-import { assessAutomation, latestRunByAutomation, type AutomationHealth } from "./heartbeat";
+import {
+  assessAutomation,
+  HEALTH_LABEL,
+  latestRunByAutomation,
+  type AutomationHealth,
+} from "./heartbeat";
 import { currentMonthKst, monthRange } from "./format";
 import { getSupabase } from "./supabase";
 import type { AutomationRow, ClientRow, IncidentRow, LatestRun, RunRow } from "./types";
@@ -76,12 +81,18 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
       const client = clientById.get(automation.client_id);
       if (!client) return null;
       const lastRun = latest.get(automation.id) ?? null;
-      return {
-        automation,
-        client,
-        lastRun,
-        health: assessAutomation({ automation, lastRun, now }),
-      };
+      // 고객이 일시정지/해지 상태면 자동화 상태도 멈춘 것으로 표시합니다.
+      const health: AutomationHealth =
+        client.status === "active"
+          ? assessAutomation({ automation, lastRun, now })
+          : {
+              state: "paused",
+              label: HEALTH_LABEL.paused,
+              lastExpectedAt: null,
+              nextExpectedAt: null,
+              dueAt: null,
+            };
+      return { automation, client, lastRun, health };
     })
     .filter((view): view is AutomationView => view !== null)
     .sort((a, b) => {
@@ -247,12 +258,17 @@ export async function loadPortal(clientId: string): Promise<PortalData | null> {
 
   const views: AutomationView[] = automations.map((automation) => {
     const lastRun = latest.get(automation.id) ?? null;
-    return {
-      automation,
-      client,
-      lastRun,
-      health: assessAutomation({ automation, lastRun, now }),
-    };
+    const health: AutomationHealth =
+      client.status === "active"
+        ? assessAutomation({ automation, lastRun, now })
+        : {
+            state: "paused",
+            label: HEALTH_LABEL.paused,
+            lastExpectedAt: null,
+            nextExpectedAt: null,
+            dueAt: null,
+          };
+    return { automation, client, lastRun, health };
   });
 
   const recentRuns = recentRunsData.map((run) => ({
