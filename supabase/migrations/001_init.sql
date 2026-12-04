@@ -155,6 +155,21 @@ create policy deny_public on public.invoices
   for all to anon, authenticated using (false) with check (false);
 
 -- ─────────────────────────────────────────────────────────────
+-- 서버(service_role) 객체 권한
+-- RLS 우회 역할이라도 테이블/시퀀스 GRANT 는 따로 필요합니다.
+-- (최근 Supabase 프로젝트는 새 테이블에 기본 DML 권한을 주지 않습니다)
+-- ─────────────────────────────────────────────────────────────
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema public
+  grant usage, select on sequences to service_role;
+
+-- ─────────────────────────────────────────────────────────────
 -- 검증용 샘플 (선택): 실제 고객을 넣기 전에 화면을 보고 싶을 때만 실행하세요.
 -- 고객 등록 폼에서 직접 넣어도 되므로 기본은 주석 처리합니다.
 -- ─────────────────────────────────────────────────────────────
