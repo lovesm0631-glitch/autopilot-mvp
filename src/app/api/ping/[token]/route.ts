@@ -150,6 +150,16 @@ export async function POST(
   const openIncident = (openIncidents ?? [])[0] ?? null;
 
   if (failureType) {
+    if (!automation.active) {
+      // 일시정지된 자동화는 로그만 남기고 알림을 만들지 않습니다.
+      return NextResponse.json({
+        ok: true,
+        run_id: run?.id ?? null,
+        status,
+        incident: { created: false, skipped: "inactive" },
+      });
+    }
+
     if (openIncident) {
       // 이미 열린 인시던트가 있으면 알림을 반복하지 않습니다.
       return NextResponse.json({
