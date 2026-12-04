@@ -129,7 +129,7 @@ export async function POST(
   if (status === "error") {
     failureType = "error";
     failureMessage = body.message ?? body.error ?? "워크플로우가 오류 상태로 종료되었습니다.";
-  } else if (automation.expected_min_items !== null) {
+  } else if (automation.expected_min_items !== null && automation.expected_min_items > 0) {
     const count = items ?? 0;
     if (count === 0) {
       failureType = "empty_run";
