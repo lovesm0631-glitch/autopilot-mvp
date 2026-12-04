@@ -156,6 +156,7 @@ async function fetchMonthRunStats(
       .gte("finished_at", start)
       .lt("finished_at", end)
       .order("finished_at", { ascending: true })
+      .order("id", { ascending: true })
       .range(offset, offset + 999)
       .returns<Pick<RunRow, "status" | "items">[]>();
 
