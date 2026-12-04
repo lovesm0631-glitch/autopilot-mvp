@@ -5,7 +5,7 @@ n8n 자동화를 **대신 돌려 주고, 5분마다 감시하고, 매달 성과 
 
 - **스택**: Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres) · Vercel
 - **알림**: 텔레그램 봇 + 이메일(Resend)
-- **감시**: `vercel.json` cron → `/api/cron/check-heartbeats` (5분)
+- **감시**: 외부 cron(예: cron-job.org) → `/api/cron/check-heartbeats` (5분)
 - **리포트**: `/api/reports/{clientId}/{YYYY-MM}` 인쇄용 HTML → 브라우저에서 PDF 저장
 
 > n8n 라이선스 주의: 고객에게 n8n 에디터 로그인이나 워크플로 JSON 편집 기능을 주면 라이선스 위반입니다.
@@ -62,20 +62,19 @@ curl "https://api.telegram.org/bot<TOKEN>/getUpdates"
 
 ### 1-4. 5분 감시 cron 켜기 (중요)
 
-`vercel.json` 에 5분 주기 cron이 들어 있습니다.
+이 저장소에는 `vercel.json` cron 설정이 **없습니다**(무료 Hobby 플랜은 `*/5` 주기를 허용하지 않습니다).
+그래서 5분 감시는 외부 cron 서비스로 돌립니다.
+
+- **Vercel Pro**: `vercel.json` 에 아래를 추가하면 Vercel이 직접 호출합니다. (`CRON_SECRET` 을 설정하면 Vercel이 `Authorization: Bearer …` 를 자동으로 붙입니다.)
 
 ```json
 { "crons": [{ "path": "/api/cron/check-heartbeats", "schedule": "*/5 * * * *" }] }
 ```
 
-- **Vercel Pro**: 그대로 동작합니다. (`CRON_SECRET` 을 설정하면 Vercel이 `Authorization: Bearer …` 를 자동으로 붙입니다.)
-- **Vercel Hobby(무료)**: cron이 **하루 1회**로 제한됩니다. 5분 주기 때문에 **배포가 거부될 수 있습니다.**
-  그때는 `vercel.json` 의 `crons` 블록을 지우고 배포한 뒤, 아래 중 하나로 5분마다 호출하세요.
-  - Pro로 업그레이드
-  - https://cron-job.org 같은 무료 외부 cron에 아래 URL 등록
+- **Vercel Hobby(무료, 현재 배포 상태)**: https://cron-job.org 같은 무료 외부 cron에 아래 URL을 5분마다 호출하도록 등록하세요.
 
 ```
-https://<프로젝트>.vercel.app/api/cron/check-heartbeats?secret=<CRON_SECRET>
+https://autopilot-mvp-kneb3.vercel.app/api/cron/check-heartbeats?secret=<CRON_SECRET>
 ```
 
 수동으로 한 번 돌려 확인:
